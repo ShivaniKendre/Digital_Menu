@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAVEUR Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon"></div>
+            <div class="logo-text">
+                <h1>SAVEUR</h1>
+                <span>Admin Console</span>
+            </div>
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" onclick="switchTab('dashboard', event)">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-receipt"></i> Orders
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-utensils"></i> Dishes
+            </a>
+            <a href="#" class="nav-item" onclick="switchTab('qr', event)">
+                <i class="fa-solid fa-qrcode"></i> Tables & QR
+            </a>
+            <a href="index.html" target="_blank" class="nav-item">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> View Menu
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <div class="dot"></div> System Online
+            </div>
+            <a href="#" class="sign-out">SIGN OUT</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="header">
+                <h2>Dashboard <span class="header-time" id="datetime-display"></span></h2>
+                <div class="auto-refresh">
+                    <div class="dot"></div> Auto-refresh 3s
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card card-teal">
+                    <div class="stat-title">Pending Orders</div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-desc">Awaiting kitchen</div>
+                </div>
+                <div class="stat-card card-yellow">
+                    <div class="stat-title">Today's Revenue</div>
+                    <div class="stat-value" id="stat-revenue">₹0</div>
+                    <div class="stat-desc">Active orders total</div>
+                </div>
+                <div class="stat-card card-purple">
+                    <div class="stat-title">Total Orders</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-desc">All time</div>
+                </div>
+                <div class="stat-card card-green">
+                    <div class="stat-title">Live Dishes</div>
+                    <div class="stat-value" id="stat-dishes">0</div>
+                    <div class="stat-desc">Available on menu</div>
+                </div>
+            </div>
+
+            <!-- Live Pipeline -->
+            <div class="pipeline-section">
+                <div class="section-header">
+                    <h3>Live Order Pipeline</h3>
+                    <span class="kanban-badge" style="background:#00d1b2; color:#0b0f19;">LIVE</span>
+                </div>
+                <div class="kanban-board">
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <span>Pending</span>
+                            <span class="kanban-badge" id="count-pending">0</span>
+                        </div>
+                        <div id="col-pending"></div>
+                    </div>
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <span>Confirmed</span>
+                            <span class="kanban-badge" id="count-confirmed">0</span>
+                        </div>
+                        <div id="col-confirmed"></div>
+                    </div>
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <span>Preparing</span>
+                            <span class="kanban-badge" id="count-preparing">0</span>
+                        </div>
+                        <div id="col-preparing"></div>
+                    </div>
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <span>Served</span>
+                            <span class="kanban-badge" id="count-served">0</span>
+                        </div>
+                        <div id="col-served"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="recent-orders">
+                <div class="section-header">
+                    <h3>Recent Orders</h3>
+                    <a href="#" style="color:var(--text-secondary); text-decoration:none; font-size: 0.8rem;">View all &rarr;</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Table</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-orders-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- QR Tab -->
+        <div id="tab-qr" class="tab-content">
+            <div class="header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                 <h2>Tables & QR <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 400; margin-left: 10px;" id="table-count-header">5 tables configured</span></h2>
+            </div>
+            
+            <div class="qr-layout">
+                <div class="qr-grid-section">
+                    <h3 style="margin-bottom: 20px;">Restaurant Tables</h3>
+                    <div class="tables-grid" id="tables-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="qr-add-section">
+                    <div class="add-table-form">
+                        <h3>Add New Table</h3>
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>TABLE NUMBER / NAME</label>
+                            <input type="text" id="new-table-name" placeholder="e.g. T6, VIP1, Terrace">
+                        </div>
+                        <div class="form-group">
+                            <label>SEATING CAPACITY</label>
+                            <select id="new-table-capacity">
+                                <option value="2">2 guests</option>
+                                <option value="4" selected>4 guests</option>
+                                <option value="6">6 guests</option>
+                                <option value="8">8+ guests</option>
+                            </select>
+                        </div>
+                        
+                        <div class="info-block">
+                            A unique QR token will be auto-generated. Print the QR code and place it in the table stand.
+                        </div>
+                        
+                        <button class="btn-primary" onclick="createNewTable()" style="width: 100%; margin-top: 15px;">Create Table &rarr;</button>
+                        
+                        <div class="qr-works">
+                            <h4>How QR Works</h4>
+                            <ul>
+                                <li><span>1</span> Customer scans QR with phone camera</li>
+                                <li><span>2</span> Menu opens at: <code style="color:var(--accent-teal); font-size: 0.75rem;">/index.html?table=TOKEN</code></li>
+                                <li><span>3</span> Table is identified for the session</li>
+                                <li><span>4</span> Orders auto-tagged to that table</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <audio id="notify-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Menu | Culinary Excellence</title>
+    <!-- Fonts: Outfit for sans, Playfair Display for serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Model Viewer v3.4.0 -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <header class="hero">
+            <div class="hero-subtitle">Culinary Excellence <span id="table-display"></span></div>
+            <h1>Explore Our<br><span>Living Menu</span></h1>
+            <p>Tap any dish to view details or see it in Augmented Reality on your table.</p>
+            <hr>
+        </header>
+
+        <section class="filters" id="category-filters">
+            <button class="filter-btn active" onclick="filterMenu('All')">All</button>
+            <button class="filter-btn" onclick="filterMenu('Starters')"><i class="fa-solid fa-salad"></i> Starters</button>
+            <button class="filter-btn" onclick="filterMenu('Main Course')"><i class="fa-solid fa-pot-food"></i> Main Course</button>
+            <button class="filter-btn" onclick="filterMenu('Breads')"><i class="fa-solid fa-bread-slice"></i> Breads</button>
+            <button class="filter-btn" onclick="filterMenu('Beverages')"><i class="fa-solid fa-glass-water"></i> Beverages</button>
+            <button class="filter-btn" onclick="filterMenu('Desserts')"><i class="fa-solid fa-cake"></i> Desserts</button>
+        </section>
+
+        <div class="search-bar">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="search-input" placeholder="Search dishes..." oninput="searchMenu()">
+        </div>
+
+        <main id="menu-grid" class="menu-grid">
+            <div style="text-align: center; width: 100%; color: var(--text-secondary);">
+                <i class="fa-solid fa-spinner fa-spin"></i> Loading...
+            </div>
+        </main>
+        
+        <!-- Cart & Floating Button -->
+        <button id="cart-toggle">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-badge">0</span>
+        </button>
+
+        <!-- Cart Panel -->
+        <div id="cart-panel" class="cart-panel">
+            <div class="cart-header">
+                <h2 class="serif">Your Order</h2>
+                <button id="close-cart" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items" class="cart-items"></div>
+            <div class="cart-footer">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 20px;">
+                    <span>Total:</span>
+                    <span id="cart-total" class="serif" style="font-size: 1.5rem; color: var(--accent-gold);">₹0</span>
+                </div>
+                <button id="checkout-btn" style="width:100%; padding: 15px; background:var(--accent-gold); border:none; border-radius: 8px; font-weight:600; cursor:pointer;">Place Order</button>
+            </div>
+        </div>
+
+        <!-- Custom Item Details & AR Modal -->
+        <div id="item-modal" class="custom-modal">
+            <div class="item-modal-content item-modal">
+                <button class="close-btn" onclick="closeItemModal()"><i class="fa-solid fa-xmark"></i></button>
+                
+                <h2 id="modal-title" class="modal-title serif">Dish Name</h2>
+                <p id="modal-desc" class="modal-desc">Description</p>
+                
+                <div class="spice-meter">
+                    <div class="spice-dots" id="modal-spice">
+                        <!-- Dots injected here -->
+                    </div>
+                    <span id="modal-spice-text">Medium</span>
+                </div>
+                
+                <div class="modal-price-row">
+                    <span class="modal-price-label">Price</span>
+                    <span id="modal-price" class="modal-price-value">₹0</span>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-ar" id="btn-ar">
+                        <i class="fa-brands fa-unity"></i> View in AR
+                    </button>
+                    
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="modifyModalQty(-1)">-</button>
+                        <span class="qty-value" id="modal-qty">1</span>
+                        <button class="qty-btn" onclick="modifyModalQty(1)">+</button>
+                    </div>
+                    
+                    <button class="btn-submit" id="modal-add-btn">Add to Order</button>
+                </div>
+
+                <div id="ar-embed-wrapper">
+                    <!-- AR Viewer injected dynamically to force reset when testing -->
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>SAVEUR AR</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- A-Frame and AR.js -->
+    <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <script src="https://raw.githack.com/fcor/arjs-gestures/master/dist/gestures.js"></script>
+    
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Outfit', sans-serif; background: transparent !important; }
+        
+        .ui-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1000; pointer-events: none;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; pointer-events: auto;
+        }
+
+        .btn-header {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: white; padding: 10px 20px; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; backdrop-filter: blur(8px); transition: 0.3s;
+        }
+        .btn-header:hover { background: rgba(255,255,255,0.1); }
+
+        .title { color: #c59d5f; font-weight: 600; letter-spacing: 4px; font-size: 0.95rem; margin: 0; text-transform: uppercase;}
+
+        .center-reticle {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center;
+            transition: opacity 0.5s;
+        }
+
+        .reticle-box {
+            width: 260px; height: 260px;
+            border: 2px solid rgba(197, 157, 95, 0.4);
+            border-radius: 16px;
+            position: relative;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5) inset;
+        }
+        
+        .reticle-corners { position: absolute; width: 100%; height: 100%; top:0; left:0; }
+        .reticle-corners::before { content:''; position:absolute; top:-2px; left:-2px; width:30px; height:30px; border-top:3px solid #c59d5f; border-left:3px solid #c59d5f; border-radius: 16px 0 0 0;}
+        .reticle-corners::after { content:''; position:absolute; bottom:-2px; right:-2px; width:30px; height:30px; border-bottom:3px solid #c59d5f; border-right:3px solid #c59d5f; border-radius: 0 0 16px 0;}
+
+        .help-text {
+            color: rgba(255,255,255,0.8); font-size: 1rem; text-align: center; max-width: 300px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8); line-height: 1.6;
+        }
+        .help-text span { color: #c59d5f; font-weight: 600; }
+
+        .search-text {
+            color: #8b92a5; font-size: 0.85rem; margin-top: 25px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .search-dot { width: 8px; height: 8px; background: #c59d5f; border-radius: 50%; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+
+        /* Bottom Sheet */
+        .bottom-sheet {
+            background: #13151a; padding: 25px; border-radius: 16px 16px 0 0;
+            pointer-events: auto; border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; gap: 20px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.9);
+            margin: 10px 10px 0 10px;
+        }
+
+        .item-info { display: flex; justify-content: space-between; align-items: center; }
+        
+        .item-name { color: white; font-size: 1.6rem; font-weight: 600; margin: 0 0 8px; font-family: 'Playfair Display', serif;}
+        .item-cat { color: #8b92a5; font-size: 0.75rem; letter-spacing: 2px; margin:0; }
+        .item-price { color: #c59d5f; font-size: 1.6rem; font-family: 'Playfair Display', serif; font-weight: 600;}
+
+        .btn-add {
+            width: 100%; padding: 18px; background: #d4b475; color: #000;
+            font-weight: 600; font-size: 1.1rem; border: none; border-radius: 12px;
+            cursor: pointer; transition: 0.3s;
+            font-family: inherit;
+        }
+        .btn-add:hover { background: #c59d5f; }
+        
+        /* State when marker is detected */
+        .marker-found .center-reticle { opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Camera / UI Layer -->
+    <div class="ui-layer" id="ui-layer">
+        <div class="header">
+            <button class="btn-header" id="btn-back">&larr; Menu</button>
+            <h1 class="title">SAVEUR AR</h1>
+            <button class="btn-header" id="btn-help" onclick="window.open('https://jeromeetienne.github.io/AR.js/data/images/HIRO.jpg')">? Marker</button>
+        </div>
+
+        <div class="center-reticle">
+            <div class="reticle-box">
+                <div class="reticle-corners"></div>
+            </div>
+            <p class="help-text">Point your camera at the <span>Hiro marker</span><br><br><span style="font-size: 0.8rem; color: #8b92a5;">(shown on your table stand or printed sheet)</span></p>
+            <div class="search-text"><div class="search-dot"></div> Searching for marker...</div>
+        </div>
+
+        <div class="bottom-sheet">
+            <div class="item-info">
+                <div>
+                    <h2 class="item-name" id="item-name">Loading...</h2>
+                    <p class="item-cat" id="item-category">...</p>
+                </div>
+                <div class="item-price" id="item-price">...</div>
+            </div>
+            <button class="btn-add" id="btn-add">Loading...</button>
+        </div>
+    </div>
+
+    <!-- AR Scene -->
+    <a-scene embedded 
+             arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono; trackingMethod: best;" 
+             renderer="logarithmicDepthBuffer: true;" 
+             vr-mode-ui="enabled: false"
+             gesture-detector
+             id="scene">
+             
+        <a-assets>
+            <a-asset-item id="food-asset" src="" crossorigin="anonymous"></a-asset-item>
+        </a-assets>
+        
+        <a-marker preset="hiro" id="hiro-marker" raycaster="objects: .clickable" emitevents="true" cursor="fuse: false; rayOrigin: mouse;">
+            <!-- Loading Indicator -->
+            <a-entity id="loading-plate">
+                <a-cylinder radius="2" height="0.05" position="0 0.1 0" color="#c59d5f" opacity="0.6" transparent="true" animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear;"></a-cylinder>
+                <a-text value="Loading 3D Dish..." position="0 0.5 -1" color="#fff" align="center" width="6" rotation="-90 0 0" scale="2 2 2"></a-text>
+            </a-entity>
+            
+            <a-entity id="ar-model" 
+                      class="clickable" 
+                      gesture-handler="minScale: 1; maxScale: 30" 
+                      scale="6 6 6" 
+                      position="0 0.5 0" 
+                      rotation="-90 0 0">
+            </a-entity>
+        </a-marker>
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        if(window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
+            alert("⚠️ Camera Blocked by Phone OS!\n\nApple & Android strictly block webcam AR over local Wi-Fi IP addresses (HTTP). You absolutely must use an HTTPS tunnel (e.g., ngrok) to test AR on your phone camera.");
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const itemId = urlParams.get('id');
+        const tableId = urlParams.get('table') || 1;
+        
+        let selectedItem = null;
+
+        // Routing back to Vue/App
+        document.getElementById('btn-back').onclick = () => {
+            window.location.href = 'index.html?table=' + tableId;
+        };
+
+        // Fetch precise item detail from DB
+        fetch('api/get_menu.php')
+            .then(res => res.json())
+            .then(json => {
+                if(json.status === 'success') {
+                    selectedItem = json.data.find(i => i.id == itemId);
+                    
+                    if(selectedItem) {
+                        document.getElementById('item-name').innerText = selectedItem.name;
+                        document.getElementById('item-category').innerText = selectedItem.category.toUpperCase();
+                        document.getElementById('item-price').innerText = '₹' + selectedItem.price;
+                        document.getElementById('btn-add').innerText = 'Add to Order — ₹' + selectedItem.price;
+                        
+                        // Setup Asset Loading
+                        const assetItem = document.getElementById('food-asset');
+                        assetItem.setAttribute('src', selectedItem.model_url);
+                        
+                        // Wait for asset then attach
+                        const modelEnt = document.getElementById('ar-model');
+                        modelEnt.setAttribute('gltf-model', '#food-asset');
+                        
+                        // Listen for successful 3D model parsing to hide the loading plate
+                        modelEnt.addEventListener('model-loaded', () => {
+                            document.getElementById('loading-plate').setAttribute('visible', 'false');
+                        });
+                        
+                        // Tune scalar based on Curry Models vs generic
+                        if(selectedItem.model_url.includes('taishiron-curry')) {
+                            modelEnt.setAttribute('scale', '7 7 7'); 
+                        } else if(selectedItem.model_url.includes('volgarice')) {
+                            modelEnt.setAttribute('scale', '4 4 4');
+                        } else {
+                            modelEnt.setAttribute('scale', '6 6 6');
+                        }
+                    } else {
+                        document.getElementById('item-name').innerText = "Item not found";
+                    }
+                }
+            })
+            .catch(err => console.error("Could not load AR data", err));
+
+        // Adding to synchronized cart
+        document.getElementById('btn-add').onclick = () => {
+            if(!selectedItem) return;
+            
+            // Sync with localstorage cart array
+            let lsCart = localStorage.getItem('saveur_cart');
+            let cartObj = lsCart ? JSON.parse(lsCart) : [];
+            
+            const existing = cartObj.find(i => i.id == selectedItem.id);
+            if(existing) {
+                existing.quantity += 1;
+            } else {
+                cartObj.push({...selectedItem, quantity: 1});
+            }
+            localStorage.setItem('saveur_cart', JSON.stringify(cartObj));
+            
+            // Visual feedback
+            const btn = document.getElementById('btn-add');
+            btn.innerText = "Added!";
+            btn.style.background = "#22c55e"; // Success green
+            btn.style.color = "white";
+            
+            setTimeout(() => {
+                window.location.href = 'index.html?table=' + tableId;
+            }, 800);
+        };
+
+        // Event listener for Hiro marker detection to hide the search reticle
+        const marker = document.querySelector('#hiro-marker');
+        marker.addEventListener('markerFound', (e) => {
+            document.getElementById('ui-layer').classList.add('marker-found');
+        });
+        marker.addEventListener('markerLost', (e) => {
+            document.getElementById('ui-layer').classList.remove('marker-found');
+        });
+    </script>
+</body>
+</html>
